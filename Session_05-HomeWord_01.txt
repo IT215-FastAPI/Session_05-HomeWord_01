@@ -1,0 +1,14 @@
+PHẦN 1: CHỈ RA LỖI BẰNG TEST CASE CỤ THỂ
+
+Dữ liệu ban đầu của products:
+[
+  {"id": 1, "code": "SP001", "name": "Laptop Dell", "price": 15000000, "stock": 10},
+  {"id": 2, "code": "SP002", "name": "Mouse Logitech", "price": 350000, "stock": 50}
+]
+
+STT | Dữ liệu gửi lên                                                              | Kết quả hiện tại                                                                          | Kết quả đúng mong muốn                                                          | Lỗi phát hiện
+1   | code = "SP001", name = "Laptop HP", price = 14000000, stock = 5             | Vẫn tạo được sản phẩm mới: {"id": 3, "code": "SP001", "name": "Laptop HP", "price": 14000000, "stock": 5} dù mã SP001 đã thuộc sản phẩm id = 1 | Báo lỗi 400, {"detail": "Product code already exists"}, không tạo thêm sản phẩm mới | Hàm create_product không kiểm tra trong danh sách products đã có sản phẩm cùng code trước khi append
+2   | code = "SP002", name = "Mouse Razer", price = 400000, stock = 20            | Vẫn tạo được sản phẩm mới: {"id": 4, "code": "SP002", "name": "Mouse Razer", "price": 400000, "stock": 20} dù mã SP002 đã thuộc sản phẩm id = 2 | Báo lỗi 400, {"detail": "Product code already exists"}, không tạo thêm sản phẩm mới | Cùng nguyên nhân với test case 1: thiếu bước duyệt products để kiểm tra trùng code trước khi tạo mới. Lỗi xảy ra với mọi mã sản phẩm, không riêng SP001, chứng minh đây là lỗi logic chung của toàn bộ hàm, không phải lỗi riêng lẻ của một bản ghi
+
+Nhận xét chung:
+Hàm create_product hiện tại chỉ thực hiện 2 việc: tạo new_product từ dữ liệu request và append vào list products, hoàn toàn không có bước kiểm tra dữ liệu đã tồn tại hay chưa trước khi thêm. Vì vậy API luôn trả về 200 (thực chất không có status_code 201 như yêu cầu) và message "Create product successfully" cho mọi request, kể cả khi mã sản phẩm đã tồn tại từ trước, dẫn đến hệ thống có nhiều sản phẩm cùng code, gây khó khăn khi tìm kiếm, cập nhật giá, quản lý tồn kho hoặc thống kê sản phẩm.
